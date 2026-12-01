@@ -59,6 +59,7 @@ jobs:
             --only test_core.NativeCoreTests --only test_assembly.AssemblyWorkflowTests \
             --only test_session.SessionTests.test_fresh_process_sets_the_profile_before_freecad_and_the_bridge_needs_no_freecad \
             --only test_geometry_check_jobs.GeometryCheckJobTests --only test_step_export_jobs.StepExportJobTests \
+            --only test_observer_subjects.ObserverSubjectTests \
             --report runtime/macos-evidence/native.json --junit runtime/macos-evidence/native.xml
       - uses: actions/upload-artifact@v4
         if: always()
