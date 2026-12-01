@@ -17,16 +17,23 @@ def check_gui():
     launcher = ROOT / "KurtShape.command"
     with tempfile.TemporaryDirectory(prefix="mac-gui-", dir=ROOT / "runtime") as scratch:
         session = Path(scratch)
-        env = {**os.environ, "KURTSHAPE_SESSION_DIR": str(session)}
+        env = {**os.environ, "KURTSHAPE_SESSION_DIR": str(session), "PYTHONFAULTHANDLER": "1"}
         model = ROOT / "examples/acceptance-plate.FCStd"
         with (session / "stdout.log").open("wb") as log:
             app = subprocess.Popen([launcher], env=env, stdout=log, stderr=subprocess.STDOUT)
         try:
             credentials = session / "assistant-session.json"
             deadline = time.monotonic() + 120
-            while not credentials.exists():
+            while True:
                 if app.poll() is not None or time.monotonic() > deadline:
                     raise RuntimeError(f"KurtShape did not start (exit {app.poll()})")
+                if credentials.exists():
+                    try:
+                        ready = send({"op": "capabilities"}, credentials, wait=4)
+                    except (OSError, ValueError):
+                        ready = {}
+                    if ready.get("ok"):
+                        break
                 time.sleep(0.25)
 
             def request(op, **fields):
@@ -37,7 +44,6 @@ def check_gui():
 
             launch = json.loads(credentials.read_text())["launch"]
             assert launch["gui"] and launch["visibility"] == "visible", launch
-            request("capabilities")
             initial = request("list_documents")["documents"]
             assert len(initial) == 1 and not initial[0].get("native_file"), initial
             # Open an existing model through a second Finder/Terminal invocation.
@@ -63,6 +69,7 @@ def check_gui():
             (dest / "gui.json").write_text(json.dumps(report, indent=2) + "\n")
             print(json.dumps(report))
         except BaseException:
+            print(f"Native process exit status: {app.poll()}", flush=True)
             # Only the native app and KurtShape logs; the credentials stay private.
             for name in ("stdout.log", "freecad-launch.log", "kurtshape.log"):
                 path = session / name

@@ -11,6 +11,7 @@ prefix="$bundle/Contents/Resources"
 export KURTSHAPE_ROOT="$root"
 export KURTSHAPE_SESSION_DIR="${KURTSHAPE_SESSION_DIR:-$root/runtime}"
 export FREECAD_USER_HOME="$KURTSHAPE_SESSION_DIR/user-data"
+unset FREECAD_USER_DATA FREECAD_USER_TEMP
 export APPDATA="$KURTSHAPE_SESSION_DIR/appdata" LOCALAPPDATA="$KURTSHAPE_SESSION_DIR/localappdata"
 export TEMP="$KURTSHAPE_SESSION_DIR/temporary" TMP="$KURTSHAPE_SESSION_DIR/temporary"
 mkdir -p "$FREECAD_USER_HOME" "$TEMP" "$APPDATA" "$LOCALAPPDATA"
@@ -24,6 +25,9 @@ export SSL_CERT_FILE="$prefix/ssl/cacert.pem"
 
 if [[ ${1:-} == --python ]]; then
     shift
+    # Python prefers TMPDIR over TEMP. Allow each isolated modeling session to
+    # select TEMP before native modules import; GUI sockets use the macOS temp dir.
+    unset TMPDIR
     exec "$prefix/bin/python" -B "$@"
 fi
 if (( $# > 1 )); then echo "Usage: KurtShape.command [project.FCStd]" >&2; exit 2; fi

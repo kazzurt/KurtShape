@@ -55,6 +55,11 @@ def main():
                 print("KurtShape is already open for this session.")
             return
         os.set_inheritable(lock.fileno(), True)
+        # Unix-domain sockets can survive a crash. Only the lock owner can start a
+        # server, so it can safely remove the previous session's stale endpoint.
+        from PySide6.QtNetwork import QLocalServer
+        from kurtshape.open_handoff import pipe_name
+        QLocalServer.removeServer(pipe_name(session))
         profile = Path(os.environ["FREECAD_USER_HOME"])
         binary = Path(os.environ["PREFIX"]) / "bin/freecad"
         if project:

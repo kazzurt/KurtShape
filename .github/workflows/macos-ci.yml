@@ -32,12 +32,31 @@ jobs:
           sw_vers
           ./setup-macos.sh
       - name: Open the desktop app, hand off a project, and exercise the 3D view
+        id: gui
         run: python3 tools/ci/check_macos_gui.py
+      - name: Report the crashed native thread, if available
+        if: failure() && steps.gui.outcome == 'failure'
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          for path in (Path.home() / "Library/Logs/DiagnosticReports").glob("*.[iI][pP][sS]"):
+              if "freecad" not in path.name.lower():
+                  continue
+              _, _, body = path.read_text().partition("\n")
+              report = json.loads(body)
+              print(path.name, report.get("exception"), report.get("termination"))
+              for thread in report.get("threads", []):
+                  if thread.get("triggered"):
+                      for frame in thread.get("frames", [])[:32]:
+                          print(report["usedImages"][frame["imageIndex"]].get("name"), frame.get("symbol", frame.get("imageOffset")))
+          PY
       - name: Run native modeling, assembly, and subprocess regression tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           ./KurtShape.command --python tools/run_native_tests.py --require-native \
             --only test_core.NativeCoreTests --only test_assembly.AssemblyWorkflowTests \
+            --only test_session.SessionTests.test_fresh_process_sets_the_profile_before_freecad_and_the_bridge_needs_no_freecad \
             --only test_geometry_check_jobs.GeometryCheckJobTests --only test_step_export_jobs.StepExportJobTests \
             --report runtime/macos-evidence/native.json --junit runtime/macos-evidence/native.xml
       - uses: actions/upload-artifact@v4

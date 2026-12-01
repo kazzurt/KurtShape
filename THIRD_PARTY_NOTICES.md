@@ -4,8 +4,8 @@ The root MIT license covers KurtShape's original code and documentation. It does
 not replace licenses for third-party software, artwork, or other third-party
 material referenced or depicted in the development reviews.
 
-KurtShape downloads an unmodified official **FreeCAD 1.1.4** portable Windows
-distribution separately; engine binaries are not committed to this repository.
+KurtShape downloads the official **FreeCAD 1.1.4** portable Windows distribution
+or macOS app bundle separately. The engine binaries remain in their upstream distributions.
 FreeCAD and the components in that distribution (including OCCT, Python, Qt and
 PySide) retain their own licenses and notices. Consult the license files supplied
 with the installed runtime and [FreeCAD's license](https://github.com/FreeCAD/FreeCAD/blob/1.1.4/LICENSE).
