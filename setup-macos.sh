@@ -17,7 +17,11 @@ install_bundle() (
     stage=$(mktemp -d "$engine/install.XXXXXX")
     mounted=false
     cleanup() {
-        if $mounted; then hdiutil detach "$stage/volume" || return 1; fi
+        if $mounted && ! hdiutil detach "$stage/volume"; then
+            # Spotlight can briefly hold the read-only image open after ditto.
+            sleep 2
+            hdiutil detach "$stage/volume" || hdiutil detach -force "$stage/volume" || return 1
+        fi
         rm -rf "$stage"
     }
     trap cleanup EXIT
@@ -26,7 +30,8 @@ install_bundle() (
         "https://github.com/FreeCAD/FreeCAD/releases/download/1.1.4/$asset"
     (cd "$stage" && echo "$digest  $asset" | shasum -a 256 --check)
     mkdir "$stage/volume"
-    hdiutil attach -readonly -nobrowse -noautoopen -mountpoint "$stage/volume" "$stage/$asset"
+    # The pinned SHA-256 above already covers the entire image.
+    hdiutil attach -readonly -noverify -nobrowse -noautoopen -mountpoint "$stage/volume" "$stage/$asset"
     mounted=true
     ditto "$stage/volume/FreeCAD.app" "$stage/FreeCAD.app"
     [[ -x "$stage/FreeCAD.app/Contents/Resources/bin/freecad" ]]
