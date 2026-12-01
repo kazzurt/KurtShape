@@ -37,6 +37,7 @@ jobs:
       - name: Report the crashed native thread, if available
         if: failure() && steps.gui.outcome == 'failure'
         run: |
+          ./KurtShape.command --python tools/ci/diagnose_macos_startup.py
           python3 - <<'PY'
           import json
           from pathlib import Path

@@ -71,7 +71,7 @@ def check_gui():
         except BaseException:
             print(f"Native process exit status: {app.poll()}", flush=True)
             # Only the native app and KurtShape logs; the credentials stay private.
-            for name in ("stdout.log", "freecad-launch.log", "kurtshape.log"):
+            for name in ("stdout.log", "freecad-launch.log", "kurtshape.log", "python-fault.log"):
                 path = session / name
                 if path.exists():
                     print(path.read_text(errors="replace")[-12000:])
