@@ -18,7 +18,7 @@ def check_gui():
     launcher = ROOT / "KurtShape.command"
     with tempfile.TemporaryDirectory(prefix="mac-gui-", dir=ROOT / "runtime") as scratch:
         session = Path(scratch)
-        env = {**os.environ, "KURTSHAPE_SESSION_DIR": str(session), "KURTSHAPE_TRACE_STARTUP": "1"}
+        env = {**os.environ, "KURTSHAPE_SESSION_DIR": str(session)}
         model = session / "Acceptance plate.FCStd"
         shutil.copyfile(ROOT / "examples/acceptance-plate.FCStd", model)
         with (session / "stdout.log").open("wb") as log:
@@ -80,7 +80,7 @@ def check_gui():
         except BaseException:
             print(f"Native process exit status: {app.poll()}", flush=True)
             # Only the native app and KurtShape logs; the credentials stay private.
-            for name in ("stdout.log", "freecad-launch.log", "kurtshape.log", "python-fault.log"):
+            for name in ("stdout.log", "freecad-launch.log", "kurtshape.log"):
                 path = session / name
                 if path.exists():
                     print(path.read_text(errors="replace")[-12000:])

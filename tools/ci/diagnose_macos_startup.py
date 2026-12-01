@@ -15,7 +15,10 @@ def main():
             "import faulthandler, os, sys\n"
             "from pathlib import Path\n"
             "trace_stream = open(Path(os.environ['KURTSHAPE_SESSION_DIR']) / 'python-trace.txt', 'w')\n"
-            "faulthandler.enable(trace_stream)\n"
+            "try:\n"
+            "    faulthandler.enable(trace_stream)\n"
+            "except OSError as exc:\n"
+            "    print('Python fault handler unavailable:', exc, file=trace_stream, flush=True)\n"
             "source = Path(os.environ['KURTSHAPE_ROOT']) / 'KurtShape.FCMacro'\n"
             "exec(compile(source.read_bytes(), str(source), 'exec'))\n"
         )
