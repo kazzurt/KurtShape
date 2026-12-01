@@ -58,6 +58,18 @@ class SketchArcTests(unittest.TestCase):
                            "MalformedConstraints"):
             self.assertEqual(list(getattr(sk, diagnostic)), [], diagnostic)
         self.assertEqual(sk.getGeometryWithDependentParameters(), [])
+        self.refresh_revision()
+
+    def refresh_revision(self):
+        """Take the document's current revision after a native call; the rest of the state is kept.
+
+        ``sk.solve()`` is a native edit. When it rewrites a solved value in its last bits, KurtShape issues a
+        new revision and the test's next managed operation is refused as stale (hosted windows-2022 runner,
+        2026-12-01; the same commit passed on windows-latest).
+        """
+        header = self.core.dispatch({"op": "inspect", "document_id": self.state["document_id"], "detail": "compact"})
+        self.assertTrue(header["ok"], header)
+        self.state = {**self.state, "revision": header["result"]["revision"]}
 
     def joined(self, sk):
         """Native coincidences between two sketch curves, as sorted geometry pairs."""
