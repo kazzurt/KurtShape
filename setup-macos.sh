@@ -14,20 +14,15 @@ engine="$root/runtime/freecad-1.1.4-macos-$arch"
 mkdir -p "$engine" "$root/projects" "$root/runtime/installation-check"
 
 install_bundle() (
-    if ! mkdir "$engine/installation.lock"; then
-        echo "Installation already in progress at $engine/installation.lock" >&2
-        exit 1
-    fi
     stage=$(mktemp -d "$engine/install.XXXXXX")
     mounted=false
     cleanup() {
         if $mounted; then hdiutil detach "$stage/volume" || return 1; fi
         rm -rf "$stage"
-        rmdir "$engine/installation.lock"
     }
     trap cleanup EXIT
     asset="FreeCAD_1.1.4-macOS-$arch-py311.dmg"
-    curl --fail --location --retry 3 --output "$stage/$asset" \
+    curl --fail --location --retry 3 --retry-all-errors --connect-timeout 30 --output "$stage/$asset" \
         "https://github.com/FreeCAD/FreeCAD/releases/download/1.1.4/$asset"
     (cd "$stage" && echo "$digest  $asset" | shasum -a 256 --check)
     mkdir "$stage/volume"
@@ -36,7 +31,9 @@ install_bundle() (
     ditto "$stage/volume/FreeCAD.app" "$stage/FreeCAD.app"
     [[ -x "$stage/FreeCAD.app/Contents/Resources/bin/freecad" ]]
     [[ -x "$stage/FreeCAD.app/Contents/Resources/bin/python" ]]
-    mv "$stage/FreeCAD.app" "$engine/FreeCAD.app"
+    # The staging folder is on the destination filesystem. Publish the complete
+    # bundle under its final name, including when two setup processes overlap.
+    mv -n "$stage/FreeCAD.app" "$engine/" || [[ -x "$engine/FreeCAD.app/Contents/Resources/bin/freecad" ]]
 )
 
 if [[ ! -d "$engine/FreeCAD.app" ]]; then install_bundle; fi

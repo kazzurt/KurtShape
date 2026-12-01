@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -17,8 +18,9 @@ def check_gui():
     launcher = ROOT / "KurtShape.command"
     with tempfile.TemporaryDirectory(prefix="mac-gui-", dir=ROOT / "runtime") as scratch:
         session = Path(scratch)
-        env = {**os.environ, "KURTSHAPE_SESSION_DIR": str(session), "PYTHONFAULTHANDLER": "1"}
-        model = ROOT / "examples/acceptance-plate.FCStd"
+        env = {**os.environ, "KURTSHAPE_SESSION_DIR": str(session), "KURTSHAPE_TRACE_STARTUP": "1"}
+        model = session / "Acceptance plate.FCStd"
+        shutil.copyfile(ROOT / "examples/acceptance-plate.FCStd", model)
         with (session / "stdout.log").open("wb") as log:
             app = subprocess.Popen([launcher], env=env, stdout=log, stderr=subprocess.STDOUT)
         try:
@@ -58,12 +60,19 @@ def check_gui():
             document = documents[0]["document_id"]
             view = request("set_view", document_id=document, view="iso", frame="model")
             assert view["applied"], view
-            state = request("inspect", document_id=document)
+            state = request("inspect", document_id=document, measure=True)
             volume = state["measurements"]["volume_mm3"]
             assert volume > 0, state["measurements"]
+            blank = request("new", name="Mac desktop modeling check")
+            sketch = request("sketch_rectangle", id="Profile", width=20, height=10,
+                             document_id=blank["document_id"], expected_revision=blank["revision"])
+            pad = request("pad", profile="Profile", length=5, measure=True,
+                          document_id=blank["document_id"], expected_revision=sketch["revision"])
+            pad_volume = pad["measurements"]["volume_mm3"]
+            assert abs(pad_volume - 1000) < 1e-6, pad_volume
             report = {"macos": platform.mac_ver()[0], "architecture": platform.machine(),
                       "gui": launch["gui"], "view_applied": view["applied"], "file_handoff": True,
-                      "model": model.name, "volume_mm3": volume}
+                      "model": model.name, "volume_mm3": volume, "new_pad_volume_mm3": pad_volume}
             dest = ROOT / "runtime/macos-evidence"
             dest.mkdir(exist_ok=True)
             (dest / "gui.json").write_text(json.dumps(report, indent=2) + "\n")

@@ -1,6 +1,6 @@
 import os
 import sys
-if os.environ.get("PYTHONFAULTHANDLER") == "1":
+if os.environ.get("KURTSHAPE_TRACE_STARTUP") == "1":
     import faulthandler
     _fault_output = open(os.path.join(os.environ["KURTSHAPE_SESSION_DIR"], "python-fault.log"), "w")
     faulthandler.enable(_fault_output)
