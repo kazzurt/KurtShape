@@ -1,10 +1,25 @@
 # KurtShape
 
-A local Windows CAD app built on **FreeCAD 1.1.4 / OCCT 7.8.1**, with native editable sketches and features, a shared Part Studio history, and an assistant bridge for agents. Your `.FCStd` file is the authoritative model; export STEP or STL when needed.
+A local CAD app built on **FreeCAD 1.1.4 / OCCT 7.8.1**, with native editable sketches and features, a shared Part Studio history, and an assistant bridge for agents. Your `.FCStd` file is the authoritative model; export STEP or STL when needed.
 
-**Preview for friends testing on Windows x64.** Modeling is functional, but this is an actively developed app with known rough edges. The limits recorded for the 2026-10-17 preview are in the [archived sharing handoff](docs/history/SHARING_STATUS.md).
+**Preview for Windows x64 and macOS (Apple Silicon and Intel).** Modeling is functional, but this is an actively developed app with known rough edges. The limits recorded for the 2026-10-17 preview are in the [archived sharing handoff](docs/history/SHARING_STATUS.md).
 
 ## Install and launch
+
+### macOS
+
+In Terminal, with Git installed:
+
+```sh
+git clone https://github.com/kazzurt/KurtShape.git "$HOME/KurtShape"
+cd "$HOME/KurtShape"
+./setup-macos.sh
+./KurtShape.command
+```
+
+Setup downloads and verifies the official FreeCAD build for your Mac, installs it inside the checkout, and tests a sketch, extrusion, save/reopen, and STEP/STL export. You can then double-click `KurtShape.command` in Finder. [Mac usage and test coverage](docs/MACOS_SETUP.md)
+
+### Windows
 
 Prerequisites: **Git for Windows** and **7-Zip**. No separate FreeCAD, Python, CAD account or AI subscription is needed to run the app.
 

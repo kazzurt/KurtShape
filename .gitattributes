@@ -3,5 +3,7 @@
 *.stp -text
 *.stl -text
 *.png binary
+*.command text eol=lf
+*.sh text eol=lf
 # Preserve Qt's generated SVG formatting in the original review artwork.
 docs/fable-deep-review/visual-proposals/concepts/*.svg whitespace=-blank-at-eol

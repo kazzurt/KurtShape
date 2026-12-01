@@ -1,0 +1,50 @@
+name: macOS checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    name: macOS ${{ matrix.runner }} / ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: macos-15, arch: arm64}
+          - {runner: macos-15-intel, arch: x86_64}
+          - {runner: macos-26, arch: arm64}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: install
+        name: Install the official bundle and exercise native modeling and file exchange
+        run: |
+          test "$(uname -m)" = "${{ matrix.arch }}"
+          sw_vers
+          ./setup-macos.sh
+      - name: Open the desktop app, hand off a project, and exercise the 3D view
+        run: python3 tools/ci/check_macos_gui.py
+      - name: Run native modeling, assembly, and subprocess regression tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          ./KurtShape.command --python tools/run_native_tests.py --require-native \
+            --only test_core.NativeCoreTests --only test_assembly.AssemblyWorkflowTests \
+            --only test_geometry_check_jobs.GeometryCheckJobTests --only test_step_export_jobs.StepExportJobTests \
+            --report runtime/macos-evidence/native.json --junit runtime/macos-evidence/native.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kurtshape-${{ matrix.runner }}-${{ matrix.arch }}
+          path: |
+            runtime/installation-check/*/evidence/installation.json
+            runtime/macos-evidence/
+          if-no-files-found: warn
