@@ -107,6 +107,8 @@ SUITES = {
         "test_named_step_export.NamedStepExportTests",
         # KurtShape's own icon, title bar and loading screen (2026-11-09; src/kurtshape/branding.py).
         "test_branding.BrandingTests",
+        # Observers never read Object on a view provider that is still being built (macOS support, 2026-12-01).
+        "test_observer_subjects.ObserverSubjectTests",
     ),
     "bridge": ("test_bridge.BridgeTimeoutTests", "test_bridge.BridgeDeferredTests", "test_batch.BatchBridgeTests", "test_assistant_client.AssistantClientReconciliationTests", "test_bridge_native.NativeBridgeStatusTests",
                "test_build_identity.BuildIdentityTests"),

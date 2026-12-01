@@ -1,10 +1,25 @@
 # KurtShape
 
-A local Windows CAD app built on **FreeCAD 1.1.4 / OCCT 7.8.1**, with native editable sketches and features, a shared Part Studio history, and an assistant bridge for agents. Your `.FCStd` file is the authoritative model; export STEP or STL when needed.
+A local CAD app built on **FreeCAD 1.1.4 / OCCT 7.8.1**, with native editable sketches and features, a shared Part Studio history, and an assistant bridge for agents. Your `.FCStd` file is the authoritative model; export STEP or STL when needed.
 
-**Preview for friends testing on Windows x64.** Modeling is functional, but this is an actively developed app with known rough edges. The limits recorded for the 2026-10-17 preview are in the [archived sharing handoff](docs/history/SHARING_STATUS.md).
+**Preview for Windows x64 and macOS (Apple Silicon and Intel).** Modeling is functional, but this is an actively developed app with known rough edges. The limits recorded for the 2026-10-17 preview are in the [archived sharing handoff](docs/history/SHARING_STATUS.md).
 
 ## Install and launch
+
+### macOS
+
+In Terminal, with Git installed:
+
+```sh
+git clone https://github.com/kazzurt/KurtShape.git "$HOME/KurtShape"
+cd "$HOME/KurtShape"
+./setup-macos.sh
+./KurtShape.command
+```
+
+Setup downloads and verifies the official FreeCAD build for your Mac, installs it inside the checkout, and tests a sketch, extrusion, save/reopen, and STEP/STL export. You can then double-click `KurtShape.command` in Finder. [Mac usage and test coverage](docs/MACOS_SETUP.md)
+
+### Windows
 
 Prerequisites: **Git for Windows** and **7-Zip**. No separate FreeCAD, Python, CAD account or AI subscription is needed to run the app.
 
@@ -39,6 +54,8 @@ Setup verifies the official runtime download and runs a disposable modeling chec
 Start with [AGENTS.md](AGENTS.md) and the [operation contract](docs/OPERATION_CONTRACT.md). Agents use the token-authenticated loopback bridge, with native transactions and revision checks. Never publish `runtime/assistant-session.json`.
 
 Every operation's arguments, defaults and a runnable example: [operation reference](docs/OPERATIONS.md) (generated from the schema). Modeling recipes, headless first: [cookbook](docs/COOKBOOK.md).
+
+On a Mac, agents follow the [agent procedure for macOS](docs/MACOS_AGENT_PROCEDURE.md). The commands below are for Windows.
 
 ```powershell
 # App must be running for this read-only connection check:

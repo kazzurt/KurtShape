@@ -1,8 +1,9 @@
 # Windows setup
 
 This is a preview for friends testing KurtShape. Use Windows x64 and a writable,
-short local path outside Program Files and cloud-synced folders. Windows ARM,
-macOS and Linux are not validated installation targets. The runtime is several
+short local path outside Program Files and cloud-synced folders. On a Mac, follow
+[Mac setup](MACOS_SETUP.md) instead. Windows ARM and Linux are not validated
+installation targets. The runtime is several
 GB after extraction; allow 10 GB free for download, engine and test scratch.
 
 ## Install

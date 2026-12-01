@@ -15,7 +15,6 @@ import json
 import os
 from pathlib import Path
 
-import FreeCAD as App
 from PySide6 import QtCore, QtNetwork, QtWidgets
 
 MAX_REQUEST_BYTES = 64 * 1024
@@ -114,6 +113,8 @@ class OpenHandoff(QtCore.QObject):
 
     def open(self, path):
         """Open like Open does; a project that is already open becomes the active tab instead."""
+        import FreeCAD as App
+
         for doc in App.listDocuments().values():
             if doc.FileName and same_file(doc.FileName, path):
                 if App.activeDocument() is not doc:

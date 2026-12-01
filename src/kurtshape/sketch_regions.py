@@ -168,20 +168,14 @@ class SketchRegionFill:
             self.timer.start(80)
 
     def slotCreatedObject(self, obj):
-        try:
-            obj = getattr(obj, "Object", obj)
-        except Exception:
-            return  # The provider may not have its native Object binding yet.
+        if not obj.isDerivedFrom("App::DocumentObject"):
+            return  # The App observer handles model membership.
         if obj.TypeId == "Sketcher::SketchObject":
             self.membership_dirty = True
         self.invalidate()
 
     def slotChangedObject(self, obj, prop):
-        try:
-            obj = getattr(obj, "Object", obj)
-        except Exception:
-            return
-        if obj.TypeId == "Sketcher::SketchObject" and prop in {"Geometry", "Shape", "ExternalGeo", "ExternalGeometry"}:
+        if prop in {"Geometry", "Shape", "ExternalGeo", "ExternalGeometry"} and obj.TypeId == "Sketcher::SketchObject":
             entry = self.entries.get((obj.Document.Name, obj.Name))
             if entry is not None:
                 self._mark_dirty(entry)
@@ -199,10 +193,8 @@ class SketchRegionFill:
     slotRedoDocument = slotAbortTransaction = slotUndoDocument
 
     def slotDeletedObject(self, obj):
-        try:
-            obj = getattr(obj, "Object", obj)
-        except Exception:
-            return  # The App observer still receives the native object.
+        if not obj.isDerivedFrom("App::DocumentObject"):
+            return
         self.membership_dirty = True
         self.invalidate()
         self._drop((obj.Document.Name, obj.Name))

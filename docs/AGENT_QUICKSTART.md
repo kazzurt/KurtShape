@@ -1,5 +1,9 @@
 # Install and model with an agent
 
+On a Mac, use the [agent procedure for macOS](MACOS_AGENT_PROCEDURE.md) instead: it has the
+install prompt and the Mac form of the commands below. The modeling rules on this page apply
+on both systems.
+
 Paste this into your agent on the Windows machine:
 
 > Install KurtShape from https://github.com/kazzurt/KurtShape into a short writable
