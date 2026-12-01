@@ -3,6 +3,21 @@ import FreeCAD as App  # noqa: F401
 from . import document_index
 
 
+def observed_model_object(subject):
+    """Resolve an App or Gui property-change notification on the GUI thread."""
+    if subject.isDerivedFrom("App::DocumentObject"):
+        return subject
+    # In 1.1.4 a view provider emits changes from its C++ constructor. Its
+    # Document getter checks for attachment and raises; its Object getter does
+    # not check. Never call Object on a provider that is still being built.
+    try:
+        if subject.Document is not None:
+            return subject.Object
+    except (AttributeError, ReferenceError, RuntimeError):
+        pass
+    return None
+
+
 def bodies(doc):
     index = document_index.get(doc)
     if index is not None:

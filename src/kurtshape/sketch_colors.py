@@ -131,11 +131,9 @@ class NativeSketchColors:
         self.mapping_dirty = self.bindings_dirty = True
 
     def slotChangedObject(self, obj, prop):
-        try:
-            obj = getattr(obj, "Object", obj)
-        except Exception:
-            return  # A native ViewProvider can notify before Object is bound.
-        if self.sketch is not None and obj == self.sketch:
+        # Compare from the live sketch side. A nascent view provider has no
+        # model object yet; looking up its Object can crash inside FreeCAD.
+        if self.sketch is not None and (obj == self.sketch or obj == self.sketch.ViewObject):
             self.invalidate()
 
     def slotRecomputedDocument(self, doc):
@@ -146,11 +144,7 @@ class NativeSketchColors:
     slotInEdit = slotResetEdit = invalidate
 
     def slotDeletedObject(self, obj):
-        try:
-            obj = getattr(obj, "Object", obj)
-        except Exception:
-            return  # The App observer owns cleanup after a provider detaches.
-        if obj == self.sketch:
+        if self.sketch is not None and obj == self.sketch:
             self._reset()
 
     def slotDeletedDocument(self, doc):

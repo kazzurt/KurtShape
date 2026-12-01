@@ -6,7 +6,7 @@ import time
 import FreeCAD as App
 
 from . import studio
-from .bodies import owner
+from .bodies import observed_model_object, owner
 
 
 class HistoricalSketchView:
@@ -39,7 +39,7 @@ class HistoricalSketchView:
         if prop != "Visibility" or not self.document_name:
             return
         try:
-            obj = getattr(obj, "Object", obj)
+            obj = observed_model_object(obj)
             document = getattr(obj, "Document", None)
             name = getattr(obj, "Name", None)
             relevant = document is not None and self.document_name == document.Name and name in self.desired

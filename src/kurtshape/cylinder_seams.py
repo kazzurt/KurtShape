@@ -9,6 +9,7 @@ the same presentation. No periodic document scans or model mutations.
 from __future__ import annotations
 
 import FreeCAD as App
+from .bodies import observed_model_object
 
 
 def seam_indices(shape):
@@ -82,8 +83,8 @@ class CylinderSeams:
         if self.closed:
             return
         try:
-            obj = getattr(obj, "Object", obj)
-            if not obj.isDerivedFrom("Part::Feature") or obj.TypeId == "Sketcher::SketchObject":
+            obj = observed_model_object(obj)
+            if obj is None or not obj.isDerivedFrom("Part::Feature") or obj.TypeId == "Sketcher::SketchObject":
                 return
             key = (obj.Document.Name, obj.Name)
             self.pending[key] = (obj, geometry or self.pending.get(key, (None, False))[1])
@@ -120,8 +121,9 @@ class CylinderSeams:
                     _set_indices(node, original)
 
     def slotDeletedObject(self, obj):
+        if not obj.isDerivedFrom("App::DocumentObject"):
+            return  # Model deletion is also delivered by the App observer.
         try:
-            obj = getattr(obj, "Object", obj)
             key = (obj.Document.Name, obj.Name)
             self.pending.pop(key, None)
             self._drop(key)
