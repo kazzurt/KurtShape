@@ -55,6 +55,8 @@ Start with [AGENTS.md](AGENTS.md) and the [operation contract](docs/OPERATION_CO
 
 Every operation's arguments, defaults and a runnable example: [operation reference](docs/OPERATIONS.md) (generated from the schema). Modeling recipes, headless first: [cookbook](docs/COOKBOOK.md).
 
+On a Mac, agents follow the [agent procedure for macOS](docs/MACOS_AGENT_PROCEDURE.md). The commands below are for Windows.
+
 ```powershell
 # App must be running for this read-only connection check:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\assistant.ps1

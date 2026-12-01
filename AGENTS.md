@@ -7,7 +7,7 @@ recipes, headless first, are in `docs/COOKBOOK.md`. The dated 2026-10-17 sharing
 handoff is archived in `docs/history/SHARING_STATUS.md`; the Fable review is a dated
 backlog, not an instruction to implement all findings.
 
-- On macOS (Apple Silicon or Intel), use `./setup-macos.sh`. Run isolated headless scripts with `./KurtShape.command --python`. For a requested visible session use `./KurtShape.command [project.FCStd]`. The PowerShell and private Windows desktop instructions below apply to Windows. See [Mac setup](docs/MACOS_SETUP.md).
+- On macOS (Apple Silicon or Intel), use `./setup-macos.sh`. Run isolated headless scripts with `./KurtShape.command --python`. For a requested visible session use `./KurtShape.command [project.FCStd]`. The PowerShell and private Windows desktop instructions below apply to Windows. See [Mac setup](docs/MACOS_SETUP.md), and follow the [agent procedure for macOS](docs/MACOS_AGENT_PROCEDURE.md), which gives the Mac equivalent of each Windows command and the modeling workflow.
 - On Windows x64, use pinned FreeCAD 1.1.4 / OCCT 7.8.1.
   Run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1`.
   Use the bundled Python; do not pip-install FreeCAD or change the engine version.
